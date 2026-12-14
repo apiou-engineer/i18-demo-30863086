@@ -1427,7 +1427,8 @@ function openDay(day){
   const win=hotspotOf(day), done=isDone(day);
   if(win && win.dataset.locked==='true'){                 // 鎖住的窗：抖一下提示
     win.classList.remove('lock-shake'); void win.offsetWidth; win.classList.add('lock-shake');
-    toast(canShareUnlock() && day===nextLockedDay() ? '在今天的禮物卡按「分享給朋友」，就能提前打開這扇窗。' : '時間還沒到，先去開今天的窗吧。',
+    const started=DEMO || taipeiNow()>=new Date(2026,11,16,12,0,0);
+    toast(!started ? '聖誕倒數月曆 12/16 中午 12:00 開幕，到時候見！' : canShareUnlock() && day===nextLockedDay() ? '在今天的禮物卡按「分享給朋友」，就能提前打開這扇窗。' : '時間還沒到，先去開今天的窗吧。',
       {title:'12 月 '+day+' 日中午 12:00 開啟', icon:LOCK_IC, anchor:win, ms:3200});
     return;
   }
