@@ -121,7 +121,7 @@ body::before{ content:""; position:fixed; inset:-30%; z-index:0; pointer-events:
 #app{
   position:relative; width:100%; max-width:var(--stage-max); min-height:100svh;
   background:transparent;
-  overflow:hidden;
+  overflow:visible;   /* 讓滿版跑馬燈突出容器；橫向溢出由 body overflow-x:hidden 擋住 */
 }
 /* 細紙點紋理（Stitch paper-grain），很淡 */
 #app::before{
@@ -425,16 +425,18 @@ body::before{ content:""; position:fixed; inset:-30%; z-index:0; pointer-events:
 .window-slot[data-locked="true"] .shutter-leaf{filter:saturate(.45) brightness(.96)}
 .window-slot.lock-shake{animation:lockShake .34s ease-in-out}
 @keyframes lockShake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-.window-slot .donecheck{position:absolute; top:3px; right:3px; width:16px; height:16px; background:var(--red); border-radius:50%; display:grid; place-items:center; z-index:4; box-shadow:0 1px 3px rgba(64,7,25,.4)}
-.window-slot .donecheck svg{width:64%; height:64%}
+.done-badge{position:absolute; width:20px; height:20px; translate:-62% -38%; background:var(--red); border:2px solid #fff; border-radius:50%; display:grid; place-items:center; z-index:6; pointer-events:none; box-shadow:0 2px 5px rgba(64,7,25,.35)}
+.done-badge svg{width:62%; height:62%}
 .window-slot.door-25 .shutter-leaf{background:var(--red); border-color:var(--accent)}
 .window-slot.door-25 .window-num{background:var(--red); border-color:var(--accent); color:var(--candle)}
 .lock-badge{position:absolute; bottom:3px; right:4px; z-index:3; color:rgba(64,7,25,.75); pointer-events:none}
 .lock-badge svg{width:11px; height:11px}
 /* open me 提示 */
-#noteOpen{left:2%; top:30%; font-family:var(--script); font-style:italic; color:var(--red); font-size:20px; z-index:5; animation:nudge 1.8s ease-in-out infinite; transform:none}
-#noteOpen::after{content:" →"; font-family:var(--sans); font-style:normal}
-@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+#noteOpen{left:2%; top:30%; translate:-50% -100%; white-space:nowrap; font-family:var(--script); font-style:italic; color:var(--red); font-size:19px; line-height:1;
+  padding:5px 12px 6px; border-radius:999px; background:var(--candle); border:1.6px solid var(--red); box-shadow:0 4px 12px rgba(64,7,25,.25);
+  z-index:21; animation:nudge 1.8s ease-in-out infinite; transform:none}
+#noteOpen::after{content:" ↓"; font-family:var(--sans); font-style:normal; font-weight:700; font-size:14px}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
 /* footer reset */
 .foot{margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:4px 2px 2px}
@@ -480,6 +482,31 @@ body::before{ content:""; position:fixed; inset:-30%; z-index:0; pointer-events:
 /* 標題區：比照 Stitch 比例（樹在自己一列、主副標置中，彼此留白） */
 .apphead{display:flex; flex-direction:column; gap:18px; padding-top:2px}
 .treerow{display:flex; justify-content:flex-end}
+/* 跑馬燈：白雪招牌風（沿用 APIOU 融雪招牌 SVG），嵌在官網首頁時和輪播照片區隔 */
+.marquee{position:relative; z-index:20; height:66px; width:100vw; margin:-2px 0 4px calc(50% - 50vw)}
+.marquee .mq-snow{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none}
+.mq-win{position:absolute; left:0; right:0; top:6px; height:30px; overflow:hidden; display:flex; align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mq-track{display:flex; width:max-content; animation:mqScroll 52s linear infinite}
+.mq-set{display:flex; align-items:center; gap:14px; padding-right:14px; white-space:nowrap; font-family:var(--sans); font-weight:700; font-size:14px; color:var(--red); font-variant-numeric:tabular-nums}
+.mq-set b{color:var(--crimson); font-size:11px; font-weight:400}
+.mq-set .mq-status{color:var(--crimson)}
+@keyframes mqScroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none}}
+/* 蘋果風玻璃通知 */
+.glass-note{position:fixed; left:50%; z-index:95; width:min(360px,calc(100vw - 24px)); display:flex; align-items:center; gap:11px; padding:11px 14px 11px 11px;
+  border-radius:22px; background:rgba(255,255,255,.58); -webkit-backdrop-filter:blur(22px) saturate(180%); backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.7); box-shadow:0 10px 30px rgba(64,7,25,.18), inset 0 1px 0 rgba(255,255,255,.8);
+  color:#1d1d1f; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC",var(--sans);
+  transform:translate(-50%,-14px) scale(.96); opacity:0; transition:transform .45s cubic-bezier(.2,.9,.25,1.15), opacity .3s}
+.glass-note.on{transform:translate(-50%,0) scale(1); opacity:1}
+.glass-note .gn-ic{flex:0 0 38px; height:38px; border-radius:10px; background:linear-gradient(160deg,#6A1A30,#400719); display:grid; place-items:center; box-shadow:0 2px 6px rgba(64,7,25,.3)}
+.glass-note .gn-ic svg{width:18px; height:18px}
+.glass-note .gn-tx{min-width:0; flex:1}
+.glass-note .gn-hd{display:flex; justify-content:space-between; gap:8px; font-size:12px; color:rgba(29,29,31,.55); letter-spacing:.01em}
+.glass-note .gn-t{font-size:15px; font-weight:600; line-height:1.3; margin-top:1px}
+.glass-note .gn-b{font-size:13.5px; line-height:1.35; color:rgba(29,29,31,.78); margin-top:1px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass-note{background:rgba(255,255,255,.94)}}
 .tree-chip{position:relative; z-index:20}   /* 飯店立面用負 margin 往上疊，會蓋住樹按鈕 → 拉到最上層 */
 .brand{display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px; width:100%}
 .brand h1{display:inline-block; white-space:nowrap; margin:0 auto}
@@ -560,6 +587,10 @@ a.btn{display:flex; align-items:center; justify-content:center; text-decoration:
   <!-- ===================== HOME ===================== -->
   <section id="home" class="view on">
     <div class="apphead">
+      <div class="marquee" role="note" aria-label="聖誕倒數月曆 12/16 到 12/25，每天中午 12 點開一扇窗，玩小遊戲領今日禮物，集滿 10 天再送 $300 全勤大獎">
+        <svg class="mq-snow" id="mqSnow" aria-hidden="true"></svg>
+        <div class="mq-win" aria-hidden="true"><div class="mq-track"><div class="mq-set"><span>聖誕倒數月曆 12/16 – 12/25</span><b>✦</b><span>每天中午 12 點開一扇窗</span><b>✦</b><span>玩小遊戲 · 領今日禮物</span><b>✦</b><span class="mq-status">集滿 10 天，再送 $300 全勤大獎</span><b>✦</b><span>聖誕倒數月曆 12/16 – 12/25</span><b>✦</b><span>每天中午 12 點開一扇窗</span><b>✦</b><span>玩小遊戲 · 領今日禮物</span><b>✦</b><span class="mq-status">集滿 10 天，再送 $300 全勤大獎</span><b>✦</b></div><div class="mq-set"><span>聖誕倒數月曆 12/16 – 12/25</span><b>✦</b><span>每天中午 12 點開一扇窗</span><b>✦</b><span>玩小遊戲 · 領今日禮物</span><b>✦</b><span class="mq-status">集滿 10 天，再送 $300 全勤大獎</span><b>✦</b><span>聖誕倒數月曆 12/16 – 12/25</span><b>✦</b><span>每天中午 12 點開一扇窗</span><b>✦</b><span>玩小遊戲 · 領今日禮物</span><b>✦</b><span class="mq-status">集滿 10 天，再送 $300 全勤大獎</span><b>✦</b></div></div></div>
+      </div>
       <div class="treerow">
       <div class="tree-chip" id="treeChip" role="button" tabindex="0" aria-label="我的聖誕樹">
         <svg width="22" height="26" viewBox="0 0 30 38" aria-hidden="true" fill="none" stroke="#400719" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
@@ -1366,9 +1397,7 @@ function syncWindows(){
     const opened=(state==='done'), locked=(state==='locked');
     btn.dataset.opened=opened?'true':'false';
     btn.dataset.locked=locked?'true':'false';
-    const chk=btn.querySelector('.donecheck');
-    if(opened && !chk){ const c=document.createElement('div'); c.className='donecheck'; c.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5 L9 14 L15 6"/></svg>'; btn.appendChild(c); }
-    else if(!opened && chk){ chk.remove(); }
+    setDoneBadge(btn, opened);
     const lk=btn.querySelector('.lock-badge');
     if(locked && !lk){ const l=document.createElement('span'); l.className='lock-badge'; l.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm3 8H9V6a3 3 0 0 1 6 0Z"/></svg>'; btn.appendChild(l); }
     else if(!locked && lk){ lk.remove(); }
@@ -1382,7 +1411,7 @@ function syncWindows(){
   if(no){
     if(next!=null){ const nb=document.querySelector('.window-slot[data-day="'+next+'"]');
       if(nb){ const lt=parseFloat(nb.style.left)||22, tp=parseFloat(nb.style.top)||36, wd=parseFloat(nb.style.width)||12;
-        no.style.right='auto'; no.style.left=Math.max(0.5, lt-16)+'%'; no.style.top=(tp+1.5)+'%';
+        no.style.right='auto'; no.style.left=(lt+wd/2)+'%'; no.style.top=(tp-0.8)+'%';   // 置中在窗正上方
         no.classList.add('show'); }
       else no.classList.remove('show');
     } else no.classList.remove('show');
@@ -1398,7 +1427,8 @@ function openDay(day){
   const win=hotspotOf(day), done=isDone(day);
   if(win && win.dataset.locked==='true'){                 // 鎖住的窗：抖一下提示
     win.classList.remove('lock-shake'); void win.offsetWidth; win.classList.add('lock-shake');
-    toast(canShareUnlock() && day===nextLockedDay() ? '12/'+day+' 中午解鎖 · 在禮物卡按「分享給朋友」可以提前打開' : '12月 '+day+' 日中午 12:00 才會解鎖這扇窗喔');
+    toast(canShareUnlock() && day===nextLockedDay() ? '在今天的禮物卡按「分享給朋友」，就能提前打開這扇窗。' : '時間還沒到，先去開今天的窗吧。',
+      {title:'12 月 '+day+' 日中午 12:00 開啟', icon:LOCK_IC, anchor:win, ms:3200});
     return;
   }
   track('day_view',{day});
@@ -2186,10 +2216,19 @@ async function shareUnlock(){
 }
 
 /* ---------- HANG on tree ---------- */
+// 已完成打勾：放在窗外右上角（窗本身 overflow:hidden 會把打勾裁進去，所以掛在立面上）
+function setDoneBadge(btn, on){
+  const fac=btn.parentElement, day=btn.dataset.day;
+  let b=fac.querySelector('.done-badge[data-day="'+day+'"]');
+  if(!on){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('div'); b.className='done-badge'; b.dataset.day=day; b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5 L9 14 L15 6"/></svg>'; fac.appendChild(b); }
+  const lt=parseFloat(btn.style.left)||0, tp=parseFloat(btn.style.top)||0, wd=parseFloat(btn.style.width)||0;
+  b.style.left=(lt+wd)+'%'; b.style.top=tp+'%';
+}
 function markHotspotDone(day){
   const hs=hotspotOf(day); if(!hs) return;
   hs.dataset.opened='true'; hs.classList.remove('next-glow');
-  if(!hs.querySelector('.donecheck')){ const c=document.createElement('div'); c.className='donecheck'; c.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5 L9 14 L15 6"/></svg>'; hs.appendChild(c); }
+  setDoneBadge(hs, true);
   const lk=hs.querySelector('.lock-badge'); if(lk)lk.remove();
 }
 function hangOrnament(cfg){
@@ -2281,9 +2320,25 @@ document.querySelectorAll('[data-close]').forEach(e=>e.addEventListener('click',
 document.getElementById('treeChip').addEventListener('click',openTree);
 document.getElementById('treeChip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTree();}});
 
-function toast(msg){ const t=document.createElement('div'); t.textContent=msg;
-  t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:90;background:var(--red);color:var(--paper);padding:10px 16px;border-radius:999px;font:600 14px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.3)';
-  document.body.appendChild(t); setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';},1400); setTimeout(()=>t.remove(),1900); }
+const LOCK_IC='<svg viewBox="0 0 24 24" fill="#FFF8F6"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm3 8H9V6a3 3 0 0 1 6 0Z"/></svg>';
+const GIFT_IC='<svg viewBox="0 0 24 24" fill="none" stroke="#FFF8F6" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19M12 9v11.5M12 9c-2-4-6-4-6-1.5S10 9 12 9Zm0 0c2-4 6-4 6-1.5S14 9 12 9Z"/></svg>';
+let _note=null;
+function toast(msg, opt){
+  opt=opt||{};
+  if(_note){ _note.remove(); _note=null; }
+  const n=document.createElement('div'); n.className='glass-note'; n.setAttribute('role','status');
+  n.innerHTML='<div class="gn-ic">'+(opt.icon||GIFT_IC)+'</div><div class="gn-tx"><div class="gn-hd"><span>APIOU CHRISTMAS</span><span>現在</span></div>'
+    +(opt.title?'<div class="gn-t"></div>':'')+'<div class="gn-b"></div></div>';
+  if(opt.title) n.querySelector('.gn-t').textContent=opt.title;
+  n.querySelector('.gn-b').textContent=msg;
+  if(!opt.title) n.querySelector('.gn-b').style.cssText='font-size:15px;font-weight:600;color:#1d1d1f';
+  let top=14;
+  if(opt.anchor){ const r=opt.anchor.getBoundingClientRect(); top=Math.max(10, Math.min(innerHeight-96, r.top-84)); }
+  n.style.top=top+'px';
+  document.body.appendChild(n); _note=n;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('on')));
+  setTimeout(()=>{ n.classList.remove('on'); setTimeout(()=>{ n.remove(); if(_note===n)_note=null; },450); }, opt.ms||2600);
+}
 
 function burstStars(winEl){
   const r=winEl.getBoundingClientRect();
@@ -2365,6 +2420,50 @@ function fitTagline(){
   yr.style.fontSize=Math.max(11,Math.min(20*target/w,24)).toFixed(2)+'px';
 }
 syncWindows(); refreshTreeCount(); handleHash(); track('campaign_view',{});
+// 跑馬燈雪帶：依實際寬度畫（不拉伸），頂部鬆軟雪堆、底部長短不一的融雪垂滴
+function drawMarqueeSnow(){
+  const svg=document.getElementById('mqSnow'); if(!svg) return;
+  const W=Math.max(320, Math.round(svg.getBoundingClientRect().width)), H=66, base=38;
+  let seed=7; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  let top='M-12 '+(base)+' L-12 6';
+  for(let x=-12; x<W+12;){ const w=50+rnd()*50, y=2+rnd()*5; top+=' Q'+(x+w/2).toFixed(1)+' '+(y-4).toFixed(1)+' '+(x+w).toFixed(1)+' '+y.toFixed(1); x+=w; }
+  let bot='', drops='', glints='', x=W+12;
+  bot+=' L'+(W+12)+' '+base;
+  while(x>-12){
+    const w=26+rnd()*44, x2=x-w, r=rnd();
+    if(r<0.42){ const len=10+rnd()*16, dw=Math.min(w*0.42,14), cx=x-w/2;
+      bot+=' Q'+(x-(w-dw)/4).toFixed(1)+' '+(base+3)+' '+(cx+dw/2).toFixed(1)+' '+(base+4)
+         +' C'+(cx+dw/2).toFixed(1)+' '+(base+len).toFixed(1)+' '+(cx-dw/2).toFixed(1)+' '+(base+len).toFixed(1)+' '+(cx-dw/2).toFixed(1)+' '+(base+4)
+         +' Q'+(x2+(w-dw)/4).toFixed(1)+' '+(base+3)+' '+x2.toFixed(1)+' '+base;
+      glints+='<path d="M'+(cx-dw*0.22).toFixed(1)+' '+(base+len*0.45).toFixed(1)+' q'+(dw*0.22).toFixed(1)+' '+(len*0.3).toFixed(1)+' '+(dw*0.44).toFixed(1)+' 0" stroke="#B9D4E7" stroke-width="1.4" stroke-linecap="round" fill="none"/>';
+      if(rnd()<0.45) drops+='<ellipse cx="'+cx.toFixed(1)+'" cy="'+(base+len+6+rnd()*4).toFixed(1)+'" rx="2.6" ry="3.2" fill="url(#mqDrop)" stroke="#400719" stroke-width="1.2"/>';
+    } else { const d=3+rnd()*4; bot+=' Q'+(x-w/2).toFixed(1)+' '+(base+d*2).toFixed(1)+' '+x2.toFixed(1)+' '+base; }
+    x=x2;
+  }
+  const d=top+' L'+(W+12)+' 6'+bot+' Z';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML='<defs><filter id="mqBrush" x="-2%" y="-10%" width="104%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>'
+    +'<linearGradient id="mqFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFFAF8"/><stop offset=".8" stop-color="#EAF2F8"/><stop offset="1" stop-color="#C9DEEC"/></linearGradient>'
+    +'<radialGradient id="mqDrop" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#C3D9E8"/></radialGradient></defs>'
+    +'<g filter="url(#mqBrush)"><path d="'+d+'" fill="#400719" fill-opacity=".14" transform="translate(0 4)"/>'
+    +'<path d="'+d+'" fill="url(#mqFill)" stroke="#400719" stroke-width="1.6" stroke-linejoin="round"/>'+glints+drops+'</g>';
+}
+drawMarqueeSnow(); addEventListener('resize', drawMarqueeSnow);
+// 說明帶狀態：開幕前倒數 / 活動中提示全勤大獎；每秒更新，跨過解鎖時間自動刷新窗戶
+const CAMPAIGN_START=new Date(2026,11,16,12,0,0);
+let _lastUnlock='';
+function tickIntro(){
+  const sts=document.querySelectorAll('.mq-status'); if(!sts.length) return;
+  const n=taipeiNow(), ms=CAMPAIGN_START-n; let txt;
+  if(!DEMO && ms>0){
+    const t=Math.floor(ms/1000), d=Math.floor(t/86400), h=Math.floor(t%86400/3600), m=Math.floor(t%3600/60), sec=t%60, p=x=>String(x).padStart(2,'0');
+    txt='開幕倒數 '+(d?d+' 天 ':'')+p(h)+':'+p(m)+':'+p(sec);
+  } else txt='集滿 10 天，再送 $300 全勤大獎';
+  sts.forEach(e=>{ if(e.textContent!==txt) e.textContent=txt; });
+  const key=DAY_ORDER.map(d=>unlockState(getDay(d))).join();
+  if(key!==_lastUnlock){ if(_lastUnlock) syncWindows(); _lastUnlock=key; }
+}
+tickIntro(); if(!NOW_OVERRIDE) setInterval(tickIntro,1000);
 fitTitle(); fitTagline();
 function relayout(){ fitTitle(); fitTagline(); }
 const fImg=document.querySelector('.facade-svg');
