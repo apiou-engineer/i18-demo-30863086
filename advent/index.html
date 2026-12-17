@@ -550,6 +550,8 @@ body::before{ content:""; position:fixed; inset:-30%; z-index:0; pointer-events:
 /* 優惠代碼小卡（點一下複製） */
 .code-chip{display:flex; width:max-content; max-width:92%; align-items:baseline; gap:8px; margin:12px auto 2px; padding:9px 16px; border:1.6px dashed var(--red); border-radius:12px; background:var(--candle); color:var(--red); cursor:pointer; transition:transform .1s}
 .code-chip:active{transform:scale(.97)}
+.code-chip.copied{background:var(--red); color:#fff; border-style:solid}
+.code-chip.copied .cl{color:#fff}
 .code-chip .cc{font-family:var(--mono); font-weight:600; font-size:15px; letter-spacing:.06em}
 .code-chip .cl{font-family:var(--sans); font-size:11px; color:var(--brown-soft)}
 .grand{margin:14px auto 0; padding:16px 16px 18px; max-width:340px; text-align:center; border:1.6px solid var(--red); border-radius:18px; background:var(--cream-lite); box-shadow:0 0 0 4px var(--paper), 0 0 0 5.4px var(--line)}
@@ -2061,7 +2063,7 @@ function setupCatchGame(cfg){
   const cx=e=>e.touches?e.touches[0].clientX:e.clientX;
   const moveTo=e=>{ const r=stage.getBoundingClientRect(); px=Math.max(pw/2,Math.min(W-pw/2,cx(e)-r.left)); place(); };
   let dragging=false;
-  stage.onpointerdown=e=>{ if(myId!==GAME_ID)return; dragging=true; killCue(); try{stage.setPointerCapture(e.pointerId);}catch(_){} moveTo(e); e.preventDefault(); };
+  stage.onpointerdown=e=>{ if(myId!==GAME_ID||!running||e.target.closest('.lose-fx'))return; dragging=true; killCue(); try{stage.setPointerCapture(e.pointerId);}catch(_){} moveTo(e); e.preventDefault(); };
   stage.onpointermove=e=>{ if(myId!==GAME_ID||!dragging)return; moveTo(e); e.preventDefault(); };
   stage.onpointerup=()=>{ dragging=false; };
   let items=[], caught=0, running=true, lastSpawn=0, t0=performance.now();
@@ -2179,7 +2181,7 @@ function setupReveal(cfg, viewOnly){
   // 優惠代碼（點一下複製）
   const codeEl=document.getElementById('giftCode');
   if(cfg.code){ codeEl.hidden=false; codeEl.innerHTML='<span class="cl">優惠代碼</span><span class="cc">'+cfg.code+'</span><span class="cl">點一下複製</span>';
-    codeEl.onclick=()=>{ try{navigator.clipboard&&navigator.clipboard.writeText(cfg.code);}catch(e){} toast('已複製優惠代碼：'+cfg.code); track('code_copy',{day:cfg.day}); }; }
+    codeEl.onclick=()=>{ copyText(cfg.code); codeCopied(codeEl); track('code_copy',{day:cfg.day}); }; }
   else codeEl.hidden=true;
   // 第二個導購連結（例：Day 18 機車包組）
   const c2=document.getElementById('claimBtn2');
@@ -2197,6 +2199,10 @@ function canShareUnlock(){ return !STATE.shareUsed && nextLockedDay()!=null; }
 function copyText(t){
   try{ if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(()=>true,()=>legacyCopy(t)); }catch(e){}
   return Promise.resolve(legacyCopy(t));
+}
+function codeCopied(el){
+  const last=el.querySelector('.cl:last-child'); if(last){ clearTimeout(el._t); last.textContent='已複製 ✓'; el.classList.add('copied'); el._t=setTimeout(()=>{ last.textContent='點一下複製'; el.classList.remove('copied'); },2200); }
+  toast('結帳時貼上就能使用',{title:'已複製優惠代碼',anchor:el});
 }
 function legacyCopy(t){ const a=document.createElement('textarea'); a.value=t; a.style.cssText='position:fixed;opacity:0'; document.body.appendChild(a); a.select();
   let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} a.remove(); return ok; }
@@ -2297,7 +2303,7 @@ function openTree(){
   const full=n>=DAY_ORDER.length, gp=document.getElementById('grandPrize');
   gp.hidden=!full;
   if(full){ track('grand_prize_view',{});
-    document.getElementById('grandCode').onclick=()=>{ copyText(GRAND_CODE); toast('已複製優惠代碼：'+GRAND_CODE); track('code_copy',{day:'grand'}); };
+    document.getElementById('grandCode').onclick=e=>{ copyText(GRAND_CODE); codeCopied(e.currentTarget); track('code_copy',{day:'grand'}); };
     document.getElementById('grandShop').onclick=()=>track('cta_click',{day:'grand'}); }
   openOverlay('ovTree');
 }
