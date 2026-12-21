@@ -1222,7 +1222,10 @@ function getDay(d){ return DAYS.find(x=>x.day===d); }
 /* ===================== STATE ===================== */
 const LS_KEY = NOW_OVERRIDE ? "apiou_xmas_test" : "apiou_xmas_v1";   // 測試模式用另一份記錄，不污染正式進度
 function loadState(){ try{return JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){return{}} }
-function saveState(s){ try{localStorage.setItem(LS_KEY,JSON.stringify(s))}catch(e){} }
+// iPhone Safari 會把嵌在官網裡的 iframe 儲存當成暫存(關掉 App 就清空)，所以進度同時備份到官網本身(由嵌入碼的小程式代存)
+const IN_FRAME = (()=>{ try{ return window.parent!==window; }catch(e){ return true; } })();
+function saveState(s){ try{localStorage.setItem(LS_KEY,JSON.stringify(s))}catch(e){}
+  if(IN_FRAME) try{ parent.postMessage({apiouAdvent:'save', key:LS_KEY, data:JSON.stringify(s)},'*'); }catch(e){} }
 // 一律從 localStorage 讀取，讓「我的樹」記錄使用者過去的進度（跨次開啟持久化）
 let STATE = Object.assign({completedDays:[], collectedOrnaments:[]}, loadState());
 function isDone(d){ return STATE.completedDays.includes(d); }
@@ -2427,6 +2430,25 @@ function fitTagline(){
   yr.style.fontSize=Math.max(11,Math.min(20*target/w,24)).toFixed(2)+'px';
 }
 syncWindows(); refreshTreeCount(); handleHash(); track('campaign_view',{});
+function mergeState(o){
+  if(!o||typeof o!=='object') return false; let ch=false;
+  (o.completedDays||[]).forEach(d=>{ if(DAY_ORDER.includes(d) && !STATE.completedDays.includes(d)){ STATE.completedDays.push(d); ch=true; } });
+  (o.collectedOrnaments||[]).forEach(x=>{ if(!STATE.collectedOrnaments.includes(x)){ STATE.collectedOrnaments.push(x); ch=true; } });
+  if(o.shareUsed && !STATE.shareUsed){ STATE.shareUsed=true; STATE.bonusDay=o.bonusDay; ch=true; }
+  return ch;
+}
+if(IN_FRAME){
+  let got=false;
+  window.addEventListener('message', e=>{
+    const d=e.data; if(e.source!==parent || !d || d.apiouAdvent!=='state' || d.key!==LS_KEY) return;
+    got=true; let o=null; try{ o=JSON.parse(d.data); }catch(_){}
+    const changed=mergeState(o);
+    saveState(STATE);                       // 雙向補齊：官網少的也寫回去
+    if(changed){ syncWindows(); refreshTreeCount(); }
+  });
+  const ask=()=>{ try{ parent.postMessage({apiouAdvent:'load', key:LS_KEY},'*'); }catch(_){} };
+  ask(); setTimeout(()=>{ if(!got) ask(); },1500);
+}
 // 跑馬燈雪帶：依實際寬度畫（不拉伸），頂部鬆軟雪堆、底部長短不一的融雪垂滴
 function drawMarqueeSnow(){
   const svg=document.getElementById('mqSnow'); if(!svg) return;
